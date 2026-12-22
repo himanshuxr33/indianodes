@@ -1,0 +1,7 @@
+{
+  "appId": "com.venice.lightwars",
+  "appName": "Light Wars",
+  "webDir": "www",
+  "android": { "allowMixedContent": true },
+  "server": { "androidScheme": "https" }
+}
