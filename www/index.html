@@ -20,7 +20,7 @@
         <button id="btn-login" class="btn">Login</button>
         <button id="btn-signup" class="btn ghost">Sign up</button>
       </div>
-      <button id="btn-offline" class="btn ghost wide">Offline practice (bots)</button>
+      <button id="btn-offline" class="btn ghost wide">Offline practice (spiders)</button>
       <button id="btn-adminlogin" class="link">Admin login</button>
     </div>
     <div id="boot-msg" class="msg"></div>
@@ -37,9 +37,9 @@
         <input id="in-code" placeholder="Room code" maxlength="4" style="text-transform:uppercase" />
         <button id="btn-join" class="btn wide">Join room</button>
       </div>
-      <button id="btn-shop" class="btn ghost big">Skins / armoury</button>
+      <button id="btn-shop" class="btn ghost big">Pistol skins</button>
       <button id="btn-admin" class="btn ghost big hidden">Admin panel</button>
-      <button id="btn-practice" class="btn ghost big">Practice vs bots</button>
+      <button id="btn-practice" class="btn ghost big">Practice vs spiders</button>
     </div>
     <div id="home-msg" class="msg"></div>
   </section>
@@ -53,7 +53,7 @@
       <div class="label">Players <span id="room-count">0/8</span></div>
       <div id="room-list" class="plist"></div>
       <button id="btn-start" class="btn wide hidden">Start match</button>
-      <div class="hint">Sab dost same jagah pe khade ho. Har phone ka camera + GPS on hona chahiye.</div>
+      <div class="hint">Status se pata chalega kaun actually khel raha hai. OFFLINE players ko shoot nahi kar sakte.</div>
     </div>
   </section>
 
@@ -68,18 +68,14 @@
         <span id="hud-time">3:00</span>
         <span id="hud-score">0 : 0</span>
       </div>
+      <canvas id="radar" width="112" height="112"></canvas>
+      <div id="hud-status">—</div>
       <div id="feed"></div>
       <div class="hud-bottom">
-        <div class="hpwrap">
-          <div id="hpbar"></div>
-          <small id="hud-hp">100</small>
-        </div>
-        <div class="guninfo">
-          <span id="hud-gun">P-9</span>
-          <span id="hud-ammo">12/12</span>
-        </div>
+        <div class="hpwrap"><div id="hpbar"></div><small id="hud-hp">100</small></div>
+        <div class="guninfo"><span id="hud-gun">P-9</span><span id="hud-ammo">12/12</span></div>
       </div>
-      <button id="btn-switch" class="rbtn small">SWAP</button>
+      <button id="btn-aimreset" class="rbtn small hidden">RE-CENTER</button>
       <button id="btn-reload" class="rbtn">RELOAD</button>
       <button id="btn-fire" class="fire">FIRE</button>
     </div>
@@ -101,10 +97,9 @@
 
   <section id="scr-shop" class="screen">
     <div class="topbar">
-      <span class="who">Armoury</span>
+      <span class="who">Pistol skins</span>
       <button id="btn-shop-back" class="btn tiny ghost">Back</button>
     </div>
-    <div id="shop-guns" class="guns"></div>
     <div id="shop-list" class="skins"></div>
   </section>
 

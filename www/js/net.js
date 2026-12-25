@@ -61,15 +61,15 @@ const Net = {
     this.profile = snap.val() || this.profile;
   },
 
-  equip(gunId, skinId) {
+  equip(skinId) {
     this.profile.equipped = this.profile.equipped || {};
-    this.profile.equipped[gunId] = skinId;
-    return this.db.ref('users/' + this.uid + '/equipped/' + gunId).set(skinId);
+    this.profile.equipped.pistol = skinId;
+    return this.db.ref('users/' + this.uid + '/equipped/pistol').set(skinId);
   },
 
-  equippedSkin(gunId) {
+  equippedSkin() {
     const eq = (this.profile && this.profile.equipped) || {};
-    return skinById(eq[gunId] || 'starter').id;
+    return skinById(eq.pistol || 'starter').id;
   },
 
   randCode() {
@@ -99,7 +99,7 @@ const Net = {
     this.room = code;
     const team = Object.keys(players).length % 2 === 0 ? 'A' : 'B';
     const pref = this.db.ref('rooms/' + code + '/players/' + this.uid);
-    await pref.set({ name: this.profile.username, team, ready: true, skin: this.equippedSkin('pistol') });
+    await pref.set({ name: this.profile.username, team, ready: true, skin: this.equippedSkin() });
     pref.onDisconnect().remove();
     this.db.ref('rooms/' + code + '/live/' + this.uid).onDisconnect().remove();
 
@@ -153,11 +153,6 @@ const Net = {
   feed(text) {
     if (!this.room) return;
     this.db.ref('rooms/' + this.room + '/feed').push({ text, at: Date.now() });
-    this.db.ref('rooms/' + this.room + '/feed').once('value', s => {
-      const all = s.val() || {};
-      const keys = Object.keys(all);
-      if (keys.length > 24) keys.slice(0, keys.length - 24).forEach(k => this.db.ref('rooms/' + this.room + '/feed/' + k).remove());
-    });
   },
 
   adminLogin(id, pin) {

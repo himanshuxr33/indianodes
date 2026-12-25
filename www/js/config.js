@@ -1,29 +1,29 @@
 const CONFIG = {
   firebase: {
-    apiKey: 'AIzaSyBGV0keORmGScyhC8x6x0oc08ZP36pVEVI',
-    authDomain: 'light-wars-d153d.firebaseapp.com',
-    databaseURL: 'https://light-wars-d153d-default-rtdb.asia-southeast1.firebasedatabase.app',
-    projectId: 'light-wars-d153d',
-    appId: '1:1046491647104:web:3965647612367ac6a3ea65'
+    apiKey: 'PASTE_API_KEY',
+    authDomain: 'PASTE.firebaseapp.com',
+    databaseURL: 'https://PASTE-default-rtdb.firebaseio.com',
+    projectId: 'PASTE',
+    appId: 'PASTE_APP_ID'
   },
-  admin: { id: 'himanshu', pin: '4821' },
+  admin: { id: 'xrsdark', pin: '2020' },
 
-  fov: 62,
+  fov: 58,
+  aimAssistDeg: 13,
+  aimSmooth: 0.34,
   tickHz: 5,
   respawnMs: 3000,
   roundKills: 10,
   roundTimeMs: 180000,
   roundBreakMs: 6000,
   maxPlayers: 8,
-  hitConeScale: 1.15,
+  hitConeScale: 1.25,
+
+  presence: { lagMs: 2500, offlineMs: 6000, idleMs: 12000 },
+  gpsGoodAcc: 30,
 
   guns: [
-    { id: 'pistol',  name: 'P-9 Sidearm',  dmg: 18, rate: 300,  cone: 5,   mag: 12, reload: 1400, range: 70,  auto: false },
-    { id: 'smg',     name: 'VX-4 SMG',     dmg: 11, rate: 105,  cone: 8,   mag: 30, reload: 1900, range: 45,  auto: true  },
-    { id: 'shotgun', name: 'BK-12 Burst',  dmg: 42, rate: 750,  cone: 15,  mag: 6,  reload: 2400, range: 28,  auto: false },
-    { id: 'rifle',   name: 'AR-7 Rifle',   dmg: 24, rate: 165,  cone: 4,   mag: 25, reload: 2200, range: 110, auto: true  },
-    { id: 'sniper',  name: 'LR-90 Sniper', dmg: 85, rate: 1300, cone: 1.6, mag: 5,  reload: 2800, range: 260, auto: false },
-    { id: 'laser',   name: 'PHX Laser',    dmg: 7,  rate: 55,   cone: 2.5, mag: 80, reload: 2600, range: 130, auto: true  }
+    { id: 'pistol', name: 'P-9 Sidearm', dmg: 22, rate: 280, cone: 6, mag: 12, reload: 1400, range: 65, auto: false }
   ],
 
   skins: [

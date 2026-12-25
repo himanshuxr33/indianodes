@@ -88,3 +88,15 @@ input:focus { border-color: #39e6ff; }
 .gun { flex: 0 0 auto; padding: 10px 14px; border-radius: 10px; border: 1px solid #22303f;
   background: #101a26; font-size: 12px; font-weight: 700; color: #cfe3f5; }
 .gun.on { border-color: #39e6ff; color: #39e6ff; }
+
+#radar { position: absolute; top: calc(38px + env(safe-area-inset-top)); left: 14px;
+  width: 112px; height: 112px; border-radius: 50%; }
+#hud-status { position: absolute; top: calc(156px + env(safe-area-inset-top)); left: 14px;
+  font-size: 10px; letter-spacing: 1px; color: #39e6ff; text-shadow: 0 2px 6px #000; }
+#feed { top: calc(176px + env(safe-area-inset-top)); }
+.prow .st { font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.prow .st.active { color: #2ee6a8; }
+.prow .st.idle { color: #ffb020; }
+.prow .st.offline { color: #ff6b8a; }
+.prow .st.lag { color: #ffd166; }
+.prow .st.waiting { color: #6f8499; }

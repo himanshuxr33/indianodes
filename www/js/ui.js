@@ -1,14 +1,12 @@
 const UI = {
-  booted: false,
+  booted: false, roomTimer: null,
   screens: ['scr-boot', 'scr-home', 'scr-room', 'scr-game', 'scr-shop', 'scr-admin'],
 
   show(id) {
     this.screens.forEach(s => document.getElementById(s).classList.toggle('active', s === id));
   },
 
-  msg(el, text) {
-    document.getElementById(el).textContent = text || '';
-  },
+  msg(el, text) { document.getElementById(el).textContent = text || ''; },
 
   boot() {
     if (this.booted) return;
@@ -34,7 +32,7 @@ const UI = {
 
     Net.handlers.meta = m => this.onMeta(m);
     Net.handlers.players = p => this.renderPlayers(p);
-    Net.handlers.live = () => Game.onLive();
+    Net.handlers.live = () => { Game.onLive(); this.renderStatusList(); };
     Net.handlers.self = d => Game.onSelf(d);
 
     Net.resume().then(p => { if (p) this.enterHome(); }).catch(() => {});
@@ -66,7 +64,6 @@ const UI = {
   },
 
   practice() {
-    Net.isAdmin = false;
     Game.isHost = true;
     this.show('scr-game');
     setTimeout(() => Game.start('bot'), 60);
@@ -80,6 +77,7 @@ const UI = {
       document.getElementById('room-code').textContent = code;
       document.getElementById('btn-start').classList.remove('hidden');
       this.show('scr-room');
+      this.startRoomPoll();
     } catch (e) { this.msg('home-msg', e.message || String(e)); }
   },
 
@@ -91,36 +89,64 @@ const UI = {
       document.getElementById('room-code').textContent = code;
       document.getElementById('btn-start').classList.add('hidden');
       this.show('scr-room');
+      this.startRoomPoll();
     } catch (e) { this.msg('home-msg', e.message || String(e)); }
   },
 
+  startRoomPoll() {
+    if (this.roomTimer) clearInterval(this.roomTimer);
+    this.roomTimer = setInterval(() => this.renderStatusList(), 1000);
+  },
+
+  stopRoomPoll() {
+    if (this.roomTimer) clearInterval(this.roomTimer);
+    this.roomTimer = null;
+  },
+
   async leaveRoom() {
+    this.stopRoomPoll();
     await Net.leaveRoom();
     this.show('scr-home');
   },
 
+  statusOf(uid) {
+    const d = Net.live && Net.live[uid];
+    if (!d || !d.t) return 'waiting';
+    const age = Date.now() - d.t;
+    if (age > CONFIG.presence.offlineMs) return 'offline';
+    if (age > CONFIG.presence.lagMs) return 'lag';
+    if (!d.moving) return 'idle';
+    return 'active';
+  },
+
   renderPlayers(players) {
     Net.roomPlayers = players;
+    document.getElementById('room-count').textContent = Object.keys(players).length + '/' + CONFIG.maxPlayers;
+    this.renderStatusList();
+    if (Game.isHost) document.getElementById('btn-start').classList.toggle('hidden', Object.keys(players).length < 1);
+  },
+
+  renderStatusList() {
+    const players = Net.roomPlayers || {};
     const list = document.getElementById('room-list');
     const keys = Object.keys(players);
-    document.getElementById('room-count').textContent = keys.length + '/' + CONFIG.maxPlayers;
-    list.innerHTML = keys.map(k =>
-      '<div class="prow"><span>' + players[k].name + '</span><span class="' + players[k].team + '">' + players[k].team + '</span></div>'
-    ).join('');
-    if (Game.isHost) document.getElementById('btn-start').classList.toggle('hidden', keys.length < 1);
+    list.innerHTML = keys.map(k => {
+      const st = this.statusOf(k);
+      const label = { active: 'PLAYING', idle: 'IDLE', offline: 'OFFLINE', lag: 'LAG', waiting: 'JOINED' }[st] || st;
+      return '<div class="prow"><span>' + players[k].name + '</span>' +
+        '<span class="st ' + st + '">' + label + '</span></div>';
+    }).join('');
   },
 
   onMeta(m) {
     if (m.state === 'live' && !document.getElementById('scr-game').classList.contains('active')) {
-      Game.team = (Net.roomPlayers && Net.roomPlayers[Net.uid] && Net.roomPlayers[Net.uid].team) || 'A';
+      this.stopRoomPoll();
       this.show('scr-game');
       setTimeout(() => Game.start('online'), 60);
     }
   },
 
-  startMatch() {
-    Net.setMeta({ state: 'live', round: 1, scoreA: 0, scoreB: 0 });
-  },
+  startMatch() { Net.setMeta({ state: 'live', round: 1, scoreA: 0, scoreB: 0 }); },
 
   quitGame() {
     const wasOnline = Game.mode === 'online';
@@ -128,40 +154,27 @@ const UI = {
     if (wasOnline) {
       Net.setMeta({ state: 'lobby' });
       this.show('scr-room');
+      this.startRoomPoll();
     } else this.show('scr-home');
   },
 
-  openShop() {
-    this.shopGun = CONFIG.guns[0].id;
-    this.renderShop();
-    this.show('scr-shop');
-  },
+  openShop() { this.renderShop(); this.show('scr-shop'); },
 
   renderShop() {
-    const gwrap = document.getElementById('shop-guns');
-    gwrap.innerHTML = CONFIG.guns.map(g =>
-      '<button class="gun ' + (g.id === this.shopGun ? 'on' : '') + '" data-g="' + g.id + '">' + g.name + '</button>'
-    ).join('');
-    gwrap.querySelectorAll('.gun').forEach(b => b.addEventListener('click', () => {
-      this.shopGun = b.dataset.g;
-      this.renderShop();
-    }));
-
     const owned = (Net.profile && Net.profile.skins) || {};
-    const eq = (Net.profile && Net.profile.equipped) || {};
+    const on = Net.equippedSkin();
     document.getElementById('shop-list').innerHTML = CONFIG.skins.map(s => {
       const has = !!owned[s.id];
-      const on = eq[this.shopGun] === s.id || (!eq[this.shopGun] && s.id === 'starter');
-      return '<div class="skin ' + (has ? 'owned' : '') + ' ' + (on ? 'equipped' : '') + '">' +
+      const cur = on === s.id;
+      return '<div class="skin ' + (has ? 'owned' : '') + ' ' + (cur ? 'equipped' : '') + '">' +
         '<div class="nm" style="color:' + s.beam + '">' + s.name + '</div>' +
         '<div class="rar" style="color:' + RARITY_COLOR[s.rarity] + '">' + s.rarity + '</div>' +
-        (has ? '<button data-s="' + s.id + '">' + (on ? 'Equipped' : 'Equip') + '</button>'
+        (has ? '<button data-s="' + s.id + '">' + (cur ? 'Equipped' : 'Equip') + '</button>'
              : '<button disabled>Admin grant</button>') +
         '</div>';
     }).join('');
-
     document.querySelectorAll('#shop-list button[data-s]').forEach(b => b.addEventListener('click', async () => {
-      await Net.equip(this.shopGun, b.dataset.s);
+      await Net.equip(b.dataset.s);
       await Net.refreshProfile();
       this.renderShop();
     }));
@@ -171,7 +184,7 @@ const UI = {
     const id = prompt('Admin ID');
     if (id === null) return;
     const pin = prompt('Admin PIN');
-    if (Net.adminLogin(id, pin)) {
+    if (Net.adminLogin(id.trim(), pin.trim())) {
       this.enterHome();
       this.show('scr-admin');
     } else alert('Galat admin credentials');
