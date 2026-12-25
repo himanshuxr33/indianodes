@@ -1,10 +1,10 @@
 const CONFIG = {
   firebase: {
-    apiKey: 'PASTE_API_KEY',
-    authDomain: 'PASTE.firebaseapp.com',
-    databaseURL: 'https://PASTE-default-rtdb.firebaseio.com',
-    projectId: 'PASTE',
-    appId: 'PASTE_APP_ID'
+    apiKey: 'AIzaSyBGV0ke0RmGScyhC8x6x0ocO8ZP36pVEVI',
+    authDomain: 'light-wars-d153d.firebaseapp.com',
+    databaseURL: 'https://light-wars-d153d-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'light-wars-d153d',
+    appId: '1:1046491647104:web:3965647612367ac6a3ea65'
   },
   admin: { id: 'xrsdark', pin: '2020' },
 
